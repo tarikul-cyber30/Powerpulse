@@ -1,0 +1,62 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #0f172a; /* Dark Blue Theme */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  color: #fff;
+}
+
+.container {
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  width: 350px;
+}
+
+.login-section {
+  margin-top: 20px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #475569;
+  background: #334155;
+  color: #fff;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+input:focus {
+  outline: none;
+  border-color: #fbbf24; /* PowerPulse Yellow */
+}
+
+button {
+  background-color: #fbbf24;
+  color: #0f172a;
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  font-weight: bold;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+button:hover {
+  background-color: #f59e0b;
+}
+
+#message {
+  color: #ef4444; /* Red for error */
+  margin-top: 15px;
+}
