@@ -3,30 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PowerPulse - Admin Login</title>
+    <title>PowerPulse - Web Panel</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="container">
-      <h1>PowerPulse Web Panel</h1>
+    <div class="container" id="login-container">
+      <h1>PowerPulse Web<br />Panel</h1>
       <p>Admin & Technician Dashboard</p>
+      <h2>Login</h2>
 
-      <div class="login-section">
-        <h2>Login</h2>
-        <input
-          type="email"
-          id="email"
-          placeholder="Enter Email (e.g., admin@powerpulse.com)"
-        />
-        <input
-          type="password"
-          id="password"
-          placeholder="Enter Password (e.g., 123456)"
-        />
-        <button onclick="login()">Login</button>
-        <p id="message"></p>
-      </div>
+      <input type="email" id="email" placeholder="Enter Email" />
+      <input type="password" id="password" placeholder="Enter Password" />
+      <button onclick="login()">Login</button>
+      <p id="message"></p>
     </div>
+
+    <!-- ড্যাশবোর্ড সেকশন (লগইন সফল হলে দেখাবে) -->
+    <div class="container" id="dashboard-container" style="display: none">
+      <h1>Welcome, <span id="user-name"></span>!</h1>
+      <p>You are logged in as: <strong id="user-role"></strong></p>
+      <button onclick="logout()">Logout</button>
+    </div>
+
     <script src="script.js"></script>
   </body>
 </html>
