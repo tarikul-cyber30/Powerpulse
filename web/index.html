@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <!-- লগইন সেকশন -->
     <div class="container" id="login-container">
       <h1>PowerPulse Web<br />Panel</h1>
       <p>Admin & Technician Dashboard</p>
@@ -19,10 +20,53 @@
     </div>
 
     <!-- ড্যাশবোর্ড সেকশন (লগইন সফল হলে দেখাবে) -->
-    <div class="container" id="dashboard-container" style="display: none">
+    <div
+      class="container"
+      id="dashboard-container"
+      style="display: none; width: 750px; max-width: 95%"
+    >
       <h1>Welcome, <span id="user-name"></span>!</h1>
       <p>You are logged in as: <strong id="user-role"></strong></p>
-      <button onclick="logout()">Logout</button>
+
+      <!-- বাটনগুলোর ডিজাইন -->
+      <div
+        style="
+          display: flex;
+          gap: 10px;
+          justify-content: center;
+          margin-bottom: 20px;
+        "
+      >
+        <button
+          onclick="loadUsers()"
+          style="background-color: #007bff; width: auto; padding: 10px 20px"
+        >
+          Load Users
+        </button>
+        <button
+          onclick="loadComplaints()"
+          style="background-color: #28a745; width: auto; padding: 10px 20px"
+        >
+          Load Complaints
+        </button>
+        <button
+          onclick="logout()"
+          style="background-color: #dc3545; width: auto; padding: 10px 20px"
+        >
+          Logout
+        </button>
+      </div>
+
+      <!-- ডাটা দেখানোর জায়গা -->
+      <div
+        id="user-list"
+        style="
+          margin-top: 20px;
+          text-align: left;
+          color: #fff;
+          overflow-x: auto;
+        "
+      ></div>
     </div>
 
     <script src="script.js"></script>
