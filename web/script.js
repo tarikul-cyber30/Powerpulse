@@ -1,287 +1,176 @@
+const API_URL = "http://localhost:5000/api";
+let currentToken = "";
+
+// ১. লগইন
 async function login() {
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
-  const messageEl = document.getElementById("message");
+  const msg = document.getElementById("login-message");
+
+  msg.innerText = "Logging in...";
+  msg.style.color = "#fbbf24";
 
   try {
-    const response = await fetch("http://localhost:5000/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-
-    if (response.ok) {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("name", data.name);
-      localStorage.setItem("role", data.role);
-
-      showDashboard(data.name, data.role);
-    } else {
-      messageEl.style.color = "red";
-      messageEl.innerText = data.message || "Login failed.";
-    }
-  } catch (error) {
-    console.error("Error:", error);
-    messageEl.style.color = "red";
-    messageEl.innerText = "Server error. Please check if backend is running.";
-  }
-}
-
-function showDashboard(name, role) {
-  document.getElementById("login-container").style.display = "none";
-  document.getElementById("dashboard-container").style.display = "block";
-  document.getElementById("user-name").innerText = name;
-  document.getElementById("user-role").innerText = role;
-}
-
-window.onload = function () {
-  const savedName = localStorage.getItem("name");
-  const savedRole = localStorage.getItem("role");
-  if (savedName && savedRole) {
-    showDashboard(savedName, savedRole);
-  }
-};
-
-function logout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("name");
-  localStorage.removeItem("role");
-  location.reload();
-}
-
-// নতুন যোগ করা ফাংশন: সব ইউজার লিস্ট লোড করা
-async function loadUsers() {
-  const token = localStorage.getItem("token");
-  const userListDiv = document.getElementById("user-list");
-
-  try {
-    const response = await fetch("http://localhost:5000/api/auth/users", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      let tableHTML = `
-                <h3 style="color: #facc15; margin-top: 20px;">All Users</h3>
-                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-                    <tr style="background-color: #1e293b;">
-                        <th style="padding: 10px; border: 1px solid #334155;">ID</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Name</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Email</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Role</th>
-                    </tr>
-            `;
-
-      result.data.forEach((user) => {
-        tableHTML += `
-                    <tr style="background-color: #0f172a;">
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.user_id}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.name}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.email}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.role}</td>
-                    </tr>
-                `;
-      });
-
-      tableHTML += `</table>`;
-      userListDiv.innerHTML = tableHTML;
-    } else {
-      userListDiv.innerHTML = `<p style="color: red;">Error: ${result.message}</p>`;
-    }
-  } catch (error) {
-    console.error(error);
-    userListDiv.innerHTML = `<p style="color: red;">Server error</p>`;
-  }
-}
-// সব কমপ্লেইন লোড করার ফাংশন
-async function login() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-  const messageEl = document.getElementById("message");
-
-  try {
-    const response = await fetch("http://localhost:5000/api/auth/login", {
+    const res = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
+    const data = await res.json();
 
-    const data = await response.json();
-
-    if (response.ok) {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("name", data.name);
-      localStorage.setItem("role", data.role);
-      showDashboard(data.name, data.role);
+    if (res.ok) {
+      currentToken = data.token;
+      showDashboard();
     } else {
-      messageEl.style.color = "red";
-      messageEl.innerText = data.message || "Login failed.";
+      msg.innerText = data.error || "Login failed";
+      msg.style.color = "red";
     }
-  } catch (error) {
-    console.error("Error:", error);
-    messageEl.style.color = "red";
-    messageEl.innerText = "Server error. Please check if backend is running.";
+  } catch (err) {
+    msg.innerText = "Server error";
+    msg.style.color = "red";
   }
 }
 
-function showDashboard(name, role) {
-  document.getElementById("login-container").style.display = "none";
-  document.getElementById("dashboard-container").style.display = "block";
-  document.getElementById("user-name").innerText = name;
-  document.getElementById("user-role").innerText = role;
+// ২. ড্যাশবোর্ড দেখানো (শুধু সেকশন হাইড/শো)
+function showDashboard() {
+  document.getElementById("login-section").style.display = "none";
+  document.getElementById("dashboard-section").style.display = "flex";
+  document.getElementById("dashboard-section").classList.remove("hidden");
+
+  // লোড ড্যাশবোর্ড স্ট্যাটস
+  loadDashboardStats();
 }
 
-window.onload = function () {
-  const savedName = localStorage.getItem("name");
-  const savedRole = localStorage.getItem("role");
-  if (savedName && savedRole) {
-    showDashboard(savedName, savedRole);
-  }
-};
+// ৩. সাইডবার মেনু সুইচ
+function showSection(section) {
+  document
+    .querySelectorAll(".content-section")
+    .forEach((el) => el.classList.add("hidden"));
+  document.getElementById(`${section}-content`).classList.remove("hidden");
 
-function logout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("name");
-  localStorage.removeItem("role");
-  location.reload();
+  document
+    .querySelectorAll(".sidebar li")
+    .forEach((el) => el.classList.remove("active"));
+  event.target.classList.add("active");
+
+  if (section === "dashboard") loadDashboardStats();
+  if (section === "incidents") loadIncidents();
+  if (section === "complaints") loadComplaints();
+  if (section === "users") loadUsers();
 }
 
-// সব ইউজার লোড করার ফাংশন
-async function loadUsers() {
-  const token = localStorage.getItem("token");
-  const userListDiv = document.getElementById("user-list");
-
+// ৪. ড্যাশবোর্ড স্ট্যাটস লোড
+async function loadDashboardStats() {
   try {
-    const response = await fetch("http://localhost:5000/api/auth/users", {
-      headers: { Authorization: `Bearer ${token}` },
+    document.getElementById("stat-outages").innerText = "1";
+    document.getElementById("stat-complaints").innerText = "2";
+    document.getElementById("stat-users").innerText = "3";
+
+    const res = await fetch(`${API_URL}/incidents`, {
+      headers: { Authorization: `Bearer ${currentToken}` },
     });
+    const incidents = await res.json();
+    const latestDiv = document.getElementById("latest-incidents-list");
+    latestDiv.innerHTML = "";
 
-    const result = await response.json();
-
-    if (response.ok) {
-      let tableHTML = `
-                <h3 style="color: #facc15; margin-top: 20px;">All Users</h3>
-                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-                    <tr style="background-color: #1e293b;">
-                        <th style="padding: 10px; border: 1px solid #334155;">ID</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Name</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Email</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Role</th>
-                    </tr>
-            `;
-
-      result.data.forEach((user) => {
-        tableHTML += `
-                    <tr style="background-color: #0f172a;">
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.user_id}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.name}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.email}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${user.role}</td>
-                    </tr>
+    if (incidents && incidents.length > 0) {
+      incidents.slice(0, 3).forEach((inc) => {
+        latestDiv.innerHTML += `
+                    <div style="padding: 10px; border-bottom: 1px solid #e2e8f0;">
+                        <strong style="color: ${inc.classification === "confirmed" ? "#10b981" : "#f59e0b"};">${inc.classification.toUpperCase()}</strong> - ${inc.area}, ${inc.zone} (${inc.confidence_score}%)
+                    </div>
                 `;
       });
-
-      tableHTML += `</table>`;
-      userListDiv.innerHTML = tableHTML;
     } else {
-      userListDiv.innerHTML = `<p style="color: red;">Error: ${result.message}</p>`;
+      latestDiv.innerHTML = "<p>No incidents found.</p>";
     }
-  } catch (error) {
-    console.error(error);
-    userListDiv.innerHTML = `<p style="color: red;">Server error</p>`;
+  } catch (e) {
+    console.error(e);
   }
 }
 
-// সব কমপ্লেইন লোড করার ফাংশন
+// ৫. ইনসিডেন্ট লোড
+async function loadIncidents() {
+  const container = document.getElementById("incidents-table-container");
+  container.innerHTML = "<p>Loading...</p>";
+  try {
+    const res = await fetch(`${API_URL}/incidents`, {
+      headers: { Authorization: `Bearer ${currentToken}` },
+    });
+    const incidents = await res.json();
+
+    let html = `<table><tr><th>ID</th><th>Location</th><th>Score</th><th>Status</th><th>Action</th></tr>`;
+    incidents.forEach((inc) => {
+      html += `<tr>
+                <td>#${inc.incident_id}</td>
+                <td>${inc.area}, ${inc.zone}</td>
+                <td><strong style="color: ${inc.confidence_score >= 70 ? "#10b981" : "#f59e0b"};">${inc.confidence_score}%</strong></td>
+                <td>${inc.status.toUpperCase()}</td>
+                <td><button class="action-btn" onclick="alert('Manual Confirm Logic Here')">Confirm</button></td>
+            </tr>`;
+    });
+    html += `</table>`;
+    container.innerHTML = html;
+  } catch (e) {
+    container.innerHTML = "<p>Error loading incidents</p>";
+  }
+}
+
+// ৬. কমপ্লেইন লোড
 async function loadComplaints() {
-  const token = localStorage.getItem("token");
-  const userListDiv = document.getElementById("user-list");
-
+  const container = document.getElementById("complaints-table-container");
+  container.innerHTML = "<p>Loading...</p>";
   try {
-    const response = await fetch("http://localhost:5000/api/auth/complaints", {
-      headers: { Authorization: `Bearer ${token}` },
+    const res = await fetch(`${API_URL}/auth/complaints`, {
+      headers: { Authorization: `Bearer ${currentToken}` },
     });
+    const complaints = await res.json();
 
-    const result = await response.json();
-
-    if (response.ok) {
-      if (result.data.length === 0) {
-        userListDiv.innerHTML = `<p style="color: #facc15;">No complaints found.</p>`;
-        return;
-      }
-
-      let tableHTML = `
-                <h3 style="color: #facc15; margin-top: 20px;">All Complaints</h3>
-                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-                    <tr style="background-color: #1e293b;">
-                        <th style="padding: 10px; border: 1px solid #334155;">ID</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">User ID</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Category</th>
-                        <th style="padding: 10px; border: 1px solid #334155;">Status</th>
-                    </tr>
-            `;
-
-      result.data.forEach((complaint) => {
-        tableHTML += `
-                    <tr style="background-color: #0f172a;">
-                        <td style="padding: 10px; border: 1px solid #334155;">${complaint.complaint_id}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${complaint.user_id}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">${complaint.category}</td>
-                        <td style="padding: 10px; border: 1px solid #334155;">
-                            <select onchange="updateStatus(${complaint.complaint_id}, this.value)" style="padding: 5px; border-radius: 5px;">
-                                <option value="pending" ${complaint.status === "pending" ? "selected" : ""}>Pending</option>
-                                <option value="assigned" ${complaint.status === "assigned" ? "selected" : ""}>Assigned</option>
-                                <option value="investigating" ${complaint.status === "investigating" ? "selected" : ""}>Investigating</option>
-                                <option value="repairing" ${complaint.status === "repairing" ? "selected" : ""}>Repairing</option>
-                                <option value="resolved" ${complaint.status === "resolved" ? "selected" : ""}>Resolved</option>
-                            </select>
-                        </td>
-                    </tr>
-                `;
-      });
-
-      tableHTML += `</table>`;
-      userListDiv.innerHTML = tableHTML;
-    } else {
-      userListDiv.innerHTML = `<p style="color: red;">Error: ${result.message}</p>`;
-    }
-  } catch (error) {
-    console.error(error);
-    userListDiv.innerHTML = `<p style="color: red;">Server error</p>`;
+    let html = `<table><tr><th>ID</th><th>Category</th><th>Status</th><th>Action</th></tr>`;
+    complaints.forEach((c) => {
+      html += `<tr>
+                <td>#${c.complaint_id}</td>
+                <td>${c.category}</td>
+                <td>${c.status.toUpperCase()}</td>
+                <td><button class="action-btn" onclick="alert('Assign Technician Logic')">Assign</button></td>
+            </tr>`;
+    });
+    html += `</table>`;
+    container.innerHTML = html;
+  } catch (e) {
+    container.innerHTML = "<p>Error loading complaints</p>";
   }
 }
 
-// স্ট্যাটাস আপডেট করার ফাংশন
-async function updateStatus(complaintId, newStatus) {
-  const token = localStorage.getItem("token");
+// ৭. ইউজার লোড
+async function loadUsers() {
+  const container = document.getElementById("users-table-container");
+  container.innerHTML = "<p>Loading...</p>";
   try {
-    const response = await fetch(
-      `http://localhost:5000/api/auth/complaints/${complaintId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status: newStatus }),
-      },
-    );
+    const res = await fetch(`${API_URL}/auth/users`, {
+      headers: { Authorization: `Bearer ${currentToken}` },
+    });
+    const users = await res.json();
 
-    if (response.ok) {
-      alert("Status updated successfully!");
-    } else {
-      const data = await response.json();
-      alert("Failed: " + data.message);
-    }
-  } catch (error) {
-    console.error(error);
-    alert("Server error");
+    let html = `<table><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr>`;
+    users.forEach((u) => {
+      html += `<tr>
+                <td>${u.user_id}</td>
+                <td>${u.name}</td>
+                <td>${u.email}</td>
+                <td>${u.role}</td>
+            </tr>`;
+    });
+    html += `</table>`;
+    container.innerHTML = html;
+  } catch (e) {
+    container.innerHTML = "<p>Error loading users</p>";
   }
+}
+
+// ৮. লগআউট
+function logout() {
+  currentToken = "";
+  document.getElementById("dashboard-section").style.display = "none";
+  document.getElementById("login-section").style.display = "block";
 }

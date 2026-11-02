@@ -12,9 +12,11 @@ app.use(morgan("dev"));
 
 // রাউট ইমপোর্ট করা
 const authRoutes = require("./src/routes/authRoutes");
+const reportRoutes = require("./src/routes/reportRoutes");
 
 // রাউট ব্যবহার করা
 app.use("/api/auth", authRoutes);
+app.use("/api/reports", reportRoutes);
 
 // হেলথ চেক
 app.get("/api/health", (req, res) => {

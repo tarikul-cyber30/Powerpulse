@@ -3,70 +3,83 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PowerPulse - Web Panel</title>
+    <title>PowerPulse Admin</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <!-- লগইন সেকশন -->
-    <div class="container" id="login-container">
-      <h1>PowerPulse Web<br />Panel</h1>
-      <p>Admin & Technician Dashboard</p>
-      <h2>Login</h2>
-
-      <input type="email" id="email" placeholder="Enter Email" />
-      <input type="password" id="password" placeholder="Enter Password" />
+  <body class="admin-body">
+    <!-- Login Section -->
+    <div id="login-section" class="login-container">
+      <h2>PowerPulse Admin</h2>
+      <input type="email" id="email" placeholder="Email" />
+      <input type="password" id="password" placeholder="Password" />
       <button onclick="login()">Login</button>
-      <p id="message"></p>
+      <p id="login-message"></p>
     </div>
 
-    <!-- ড্যাশবোর্ড সেকশন (লগইন সফল হলে দেখাবে) -->
-    <div
-      class="container"
-      id="dashboard-container"
-      style="display: none; width: 750px; max-width: 95%"
-    >
-      <h1>Welcome, <span id="user-name"></span>!</h1>
-      <p>You are logged in as: <strong id="user-role"></strong></p>
-
-      <!-- বাটনগুলোর ডিজাইন -->
-      <div
-        style="
-          display: flex;
-          gap: 10px;
-          justify-content: center;
-          margin-bottom: 20px;
-        "
-      >
-        <button
-          onclick="loadUsers()"
-          style="background-color: #007bff; width: auto; padding: 10px 20px"
-        >
-          Load Users
-        </button>
-        <button
-          onclick="loadComplaints()"
-          style="background-color: #28a745; width: auto; padding: 10px 20px"
-        >
-          Load Complaints
-        </button>
-        <button
-          onclick="logout()"
-          style="background-color: #dc3545; width: auto; padding: 10px 20px"
-        >
-          Logout
-        </button>
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="hidden">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <h2>PowerPulse</h2>
+        <ul>
+          <li class="active" onclick="showSection('dashboard')">Dashboard</li>
+          <li onclick="showSection('incidents')">Incidents</li>
+          <li onclick="showSection('complaints')">Complaints</li>
+          <li onclick="showSection('users')">Users</li>
+        </ul>
+        <button class="logout-btn" onclick="logout()">Logout</button>
       </div>
 
-      <!-- ডাটা দেখানোর জায়গা -->
-      <div
-        id="user-list"
-        style="
-          margin-top: 20px;
-          text-align: left;
-          color: #fff;
-          overflow-x: auto;
-        "
-      ></div>
+      <!-- Main Content -->
+      <div class="main-content">
+        <header>
+          <h1>Dashboard</h1>
+          <p>Welcome, Admin</p>
+        </header>
+
+        <!-- Dashboard Stats (Cards) -->
+        <div id="dashboard-content" class="content-section">
+          <div class="cards">
+            <div class="card">
+              <h3>Active Outages</h3>
+              <p id="stat-outages">--</p>
+            </div>
+            <div class="card">
+              <h3>Pending Complaints</h3>
+              <p id="stat-complaints">--</p>
+            </div>
+            <div class="card">
+              <h3>Total Users</h3>
+              <p id="stat-users">--</p>
+            </div>
+          </div>
+          <div class="recent-activity">
+            <h2>Latest Incidents</h2>
+            <div id="latest-incidents-list"></div>
+          </div>
+        </div>
+
+        <!-- Incidents Section -->
+        <div id="incidents-content" class="content-section hidden">
+          <h2>All Incidents</h2>
+          <button onclick="loadIncidents()">Refresh</button>
+          <div id="incidents-table-container"></div>
+        </div>
+
+        <!-- Complaints Section -->
+        <div id="complaints-content" class="content-section hidden">
+          <h2>Complaints to Assign</h2>
+          <button onclick="loadComplaints()">Refresh</button>
+          <div id="complaints-table-container"></div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users-content" class="content-section hidden">
+          <h2>All Users</h2>
+          <button onclick="loadUsers()">Refresh</button>
+          <div id="users-table-container"></div>
+        </div>
+      </div>
     </div>
 
     <script src="script.js"></script>
